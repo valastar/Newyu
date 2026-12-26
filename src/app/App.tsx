@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { BarraNav, SelectorArea, ordenVistas, tituloGrupo } from './Navegacion'
+
 
 const AREAS = [
   ['habitos', 'check_circle', 'Hábitos', 'Hábitos y disciplina', 'Construir consistencia'],
@@ -33,21 +35,15 @@ export default function App() {
   const [texto, setTexto] = useState('')
   const [reloj, setReloj] = useState(1500)
   const [corre, setCorre] = useState(false)
-  const [pill, setPill] = useState({ left: 0, width: 0 })
-  const nav = useRef<HTMLElement>(null)
   const toque = useRef([0, 0])
 
   const visibles = AREAS.filter(a => !ocultas.includes(a[0]))
-  const orden = ['inicio', ...visibles.map(a => a[0])]
+  const orden = ordenVistas(ocultas)
   const area = AREAS.find(a => a[0] === vista)
   const lista = (k: string) => [...(LISTAS[k] || []), ...(extra[k] || [])]
   const cuenta = (k: string) => `${lista(k).filter(f => hechos.includes(f[0])).length}/${lista(k).length}`
 
-  useEffect(() => {
-    const el = nav.current?.querySelector<HTMLElement>('[aria-current]')
-    if (el) { setPill({ left: el.offsetLeft, width: el.offsetWidth }); el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }) }
-    window.scrollTo(0, 0); setTexto('')
-  }, [vista, ocultas])
+  useEffect(() => { window.scrollTo(0, 0); setTexto('') }, [vista])
   useEffect(() => {
     if (!corre) return
     const t = setInterval(() => setReloj(s => Math.max(0, s - 1)), 1000)
@@ -134,15 +130,15 @@ export default function App() {
       const destino = orden[orden.indexOf(vista) - Math.sign(dx)]
       if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && destino) setVista(destino)
     }}>
-      {area && <div><span className="sobre">{area[4]}</span><h1>{area[3]}</h1></div>}
-      {(vista === 'habitos' || vista === 'productividad') && <progress aria-label="Avance de hoy" value={lista(vista).filter(f => hechos.includes(f[0])).length} max={lista(vista).length} />}
-      {pantallas[vista]()}
+      {area && <h1>{tituloGrupo(vista)}</h1>}
+      <SelectorArea vista={vista} setVista={setVista} ocultas={ocultas} />
+      <div key={vista} className="contenido">
+        {(vista === 'habitos' || vista === 'productividad') && <progress aria-label="Avance de hoy" value={lista(vista).filter(f => hechos.includes(f[0])).length} max={lista(vista).length} />}
+        {pantallas[vista]()}
+      </div>
       <small className="nota">Datos de ejemplo</small>
     </main>
-    <nav ref={nav} aria-label="Principal">
-      <span className="pill" style={pill} />
-      {[['inicio', 'home', 'Inicio'], ...visibles].map(([id, ic, n]) => <button key={id} aria-current={vista === id ? 'page' : undefined} onClick={() => setVista(id)}><Icono n={ic} />{n}</button>)}
-    </nav>
+<BarraNav vista={vista} setVista={setVista} ocultas={ocultas} />
     {config && <div className="fondo" onClick={() => setConfig(false)}><div className="hoja" role="dialog" aria-label="Configurar áreas" onClick={e => e.stopPropagation()}>
       <h2>Configurar áreas</h2>
       {AREAS.map(([id, , , nombre]) => <label key={id} className="card fila"><span className="crece">{nombre}</span><input type="checkbox" role="switch" checked={!ocultas.includes(id)} onChange={() => setOcultas(o => o.includes(id) ? o.filter(x => x !== id) : [...o, id])} /></label>)}
