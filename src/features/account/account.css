@@ -1,0 +1,8 @@
+.cuenta{max-width:400px;justify-content:center;gap:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom));min-height:100dvh}
+.cuenta header{text-align:center}
+.cuenta header p{color:var(--sv)}
+.logo{display:inline-grid;place-items:center;width:56px;height:56px;margin-bottom:12px;border-radius:14px;background:var(--pr);color:var(--on);font:700 28px 'Plus Jakarta Sans',sans-serif}
+.cuenta form{flex-direction:column;gap:16px}
+.cuenta label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.cuenta form input{flex:none;width:100%;font-size:16px;font-weight:400}
+.error{color:var(--rojo)}
