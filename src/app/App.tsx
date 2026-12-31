@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AreaSelector, NavBar, groupTitle, viewOrder } from './Navigation'
-import { initiallyDone, lists, type Entry, type ListId } from '../data/sample'
-import type { Store } from '../shared/state'
+import { useData, type Data } from '../features/data/useData'
 import { Icon } from '../shared/components'
 import TodayScreen from '../features/today/TodayScreen'
 import GoalsScreen from '../features/goals/GoalsScreen'
 import HabitsScreen from '../features/habits/HabitsScreen'
 import TasksScreen from '../features/tasks/TasksScreen'
 import { useFocusTimer } from '../features/tasks/useFocusTimer'
-import FitnessScreen from '../features/fitness/FitnessScreen'
-import NutritionScreen from '../features/nutrition/NutritionScreen'
 import AreaSettings from '../features/settings/AreaSettings'
 
 const readHidden = (): string[] => {
@@ -18,36 +15,23 @@ const readHidden = (): string[] => {
 
 export default function App() {
   const [view, setView] = useState('today')
-  const [done, setDone] = useState(initiallyDone)
-  const [extra, setExtra] = useState<Partial<Record<ListId, Entry[]>>>({})
-  const [goals, setGoals] = useState<string[]>([])
   const [hidden, setHidden] = useState(readHidden)
   const [settings, setSettings] = useState(false)
+  const actions = useData()
+  const { data, error, retry } = actions
   const timer = useFocusTimer()
   const touch = useRef([0, 0])
   const order = viewOrder(hidden)
-
-  const store: Store = {
-    list: id => [...lists[id], ...(extra[id] || [])],
-    done,
-    toggle: title => setDone(d => d.includes(title) ? d.filter(x => x !== title) : [...d, title]),
-    add: (id, title) => {
-      const exists = (Object.keys(lists) as ListId[]).some(k => store.list(k).some(e => e.title === title))
-      if (!exists) setExtra(x => ({ ...x, [id]: [...(x[id] || []), { title, detail: 'Nuevo' }] }))
-    },
-  }
 
   useEffect(() => { window.scrollTo(0, 0) }, [view])
   useEffect(() => { try { localStorage.setItem('hiddenAreas', JSON.stringify(hidden)) } catch { /* sin almacenamiento */ } }, [hidden])
   useEffect(() => { if (!order.includes(view)) setView('today') }, [order, view])
 
-  const screens: Record<string, () => ReactNode> = {
-    today: () => <TodayScreen store={store} hidden={hidden} goTo={setView} />,
-    goals: () => <GoalsScreen added={goals} onAdd={t => setGoals(g => [...g, t])} />,
-    habits: () => <HabitsScreen store={store} />,
-    tasks: () => <TasksScreen store={store} timer={timer} />,
-    fitness: () => <FitnessScreen store={store} />,
-    nutrition: () => <NutritionScreen />,
+  const screens: Record<string, (d: Data) => ReactNode> = {
+    today: d => <TodayScreen data={d} actions={actions} hidden={hidden} goTo={setView} />,
+    goals: d => <GoalsScreen data={d} actions={actions} />,
+    habits: d => <HabitsScreen data={d} actions={actions} />,
+    tasks: d => <TasksScreen data={d} actions={actions} timer={timer} />,
   }
 
   return <>
@@ -62,8 +46,8 @@ export default function App() {
     }}>
       {view !== 'today' && <h1>{groupTitle(view)}</h1>}
       <AreaSelector view={view} setView={setView} hidden={hidden} />
-      <div key={view} className="contenido">{screens[view]?.()}</div>
-      <small className="nota">Datos de ejemplo</small>
+      {error && <div className="card" role="alert"><p>{error}</p><button className="enlace" onClick={retry}>Reintentar</button></div>}
+      {data ? <div key={view} className="contenido">{screens[view]?.(data)}</div> : !error && <p role="status">Cargando…</p>}
     </main>
     <NavBar view={view} setView={setView} hidden={hidden} />
     {settings && <AreaSettings hidden={hidden} onClose={() => setSettings(false)} onToggle={id => setHidden(h => h.includes(id) ? h.filter(x => x !== id) : [...h, id])} />}

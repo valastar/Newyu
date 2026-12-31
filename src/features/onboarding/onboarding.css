@@ -1,0 +1,27 @@
+.inicio{max-width:440px;min-height:100dvh;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:0;overflow-x:clip}
+.pasos{display:flex;gap:6px}
+.pasos span{flex:1;height:4px;border-radius:4px;background:var(--tint);transition:background .3s ease-out}
+.pasos .activo{background:var(--pr)}
+.inicio form{flex:1;flex-direction:column;gap:16px}
+.paso{display:flex;flex-direction:column;gap:8px;animation:desliza .28s cubic-bezier(.2,0,0,1) both}
+.paso>div:first-child{margin-bottom:12px}
+.paso p{color:var(--sv)}
+.inicio form input{flex:none;width:100%;min-height:52px;font-size:16px;border-radius:12px}
+.opcion{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;text-align:left;background:var(--card);border:1px solid var(--ln);border-radius:12px;transition:transform .12s,background .2s,border-color .2s}
+.opcion[aria-pressed=true],.opcion.elegida{background:var(--tint);border-color:var(--pr)}
+.opcion>.material-symbols-outlined{flex:none;color:var(--pr)}
+.paso .selector{margin-bottom:8px}
+.propio{display:flex;gap:8px}
+.inicio form .propio input{flex:1;min-width:0;width:auto}
+.acciones{position:sticky;bottom:0;margin-top:auto;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:var(--bg)}
+.acciones>div{display:flex;gap:8px}
+.acciones .primario{flex:1;min-height:52px;border-radius:12px}
+.atras{min-width:52px;border:1px solid var(--ln);border-radius:12px;background:var(--card)}
+.aparece{animation:aparece .22s ease-out both}
+.listo{justify-content:center;align-items:center;text-align:center}
+.exito{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--pr);color:var(--on);animation:aparece .35s cubic-bezier(.3,1.4,.6,1) both}
+.exito .material-symbols-outlined{font-size:36px}
+@keyframes desliza{from{opacity:0;transform:translateX(var(--d))}}
+@keyframes aparece{from{opacity:0;transform:translateY(8px) scale(.94)}}
+.paso>div:first-child>.material-symbols-outlined{font-size:36px;color:var(--pr);margin-bottom:8px}
+.mas-tarde{width:100%;margin-top:8px}
