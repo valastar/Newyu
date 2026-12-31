@@ -1,0 +1,2 @@
+.renglon{display:flex;align-items:center;gap:4px}.renglon .fila{flex:1;min-width:0}
+.borrar{min-width:44px;color:var(--sv)}.borrar:hover{color:var(--rojo)}
